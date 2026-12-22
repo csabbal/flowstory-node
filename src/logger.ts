@@ -36,7 +36,11 @@ let seq = 0
 const line = format.printf(({ timestamp, level, message, requestId }) =>
     `${timestamp} ${level} (${requestId}): ${message}`)
 
-function reportProblem(error: Error): void {
+/**
+ * Tells on the console that logging failed, because the log itself can not
+ * @param {Error} error
+ */
+export function reportProblem(error: Error): void {
     console.error(`[flowstory] the log can not be written: ${error.message}`)
 }
 

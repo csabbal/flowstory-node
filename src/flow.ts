@@ -45,7 +45,7 @@ export function openFlow({ headers, component, componentType, method }: FirstCal
     const context: FlowContext = {
         requestId,
         callId: getConfig().flow ? callId : null,
-        call: { component, method, layer: defaultLayerOf(componentType) }
+        call: { component, componentType, method, callerId, layer: defaultLayerOf(componentType) }
     }
     return {
         context,

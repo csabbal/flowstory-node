@@ -51,7 +51,16 @@ export interface Resource {
 export interface FlowContext {
     requestId: string
     callId: string | null
-    call?: { component: string, method: string, layer: FlowLayer }
+    call?: RunningCall
+}
+
+/** What a note needs to know about the call it belongs to */
+export interface RunningCall {
+    component: string
+    componentType: ComponentType
+    layer: FlowLayer
+    method: string
+    callerId: string | null
 }
 
 /** Data of an access line when the flow is off */
