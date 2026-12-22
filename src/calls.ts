@@ -3,8 +3,9 @@ import { getConfig } from './config'
 import { newId, storage } from './context'
 import { describe, describeValue } from './describe'
 import { describeError } from './flow'
-import { componentTypeOf, defaultLayerOf, logger, reportProblem, writeFlow } from './logger'
+import { componentTypeOf, defaultLayerOf, logger, writeFlow } from './logger'
 import { End, observe } from './observe'
+import { safely } from './safely'
 import { FlowContext, FlowEventType, RunningCall } from './types'
 
 type AnyFunction = (...args: any[]) => any
@@ -19,16 +20,6 @@ interface TrackedCall {
 
 const NAME_IN_BRACKETS = /^\s*\[([^\]]*)\]/
 const warnedCapabilities = new Set<string>()
-
-/** Runs a step of the logging; if it fails, the application goes on */
-function safely<T>(step: () => T): T | undefined {
-    try {
-        return step()
-    } catch (error) {
-        reportProblem(error as Error)
-        return undefined
-    }
-}
 
 /**
  * Runs a function and records it as a call. Everything started inside it has this call as its caller.

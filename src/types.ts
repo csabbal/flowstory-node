@@ -115,3 +115,13 @@ export interface FlowEvent {
 /** What is needed to write an event; the rest is added by the log */
 export type NewFlowEvent = Omit<FlowEvent, 'v' | 'app' | 'seq' | 'componentType' | 'layer'>
     & { layer?: FlowLayer, componentType?: ComponentType }
+
+/** A database, folder or other resource the application has opened */
+export interface InitializedResource {
+    app: string
+    kind: string
+    name: string
+    status: 'starting' | 'ready' | 'failed'
+    startedAt: string
+    durationMs: number | null
+}
