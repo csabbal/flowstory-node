@@ -33,7 +33,7 @@
     "eslint": "^9.39.5",
     "express": "^4.22.3",
     "mocha": "^11.8.2",
-    "multer": "^2.5.0",
+    "multer": "2.2.0",
     "sinon": "^20.0.0",
     "ts-node": "^10.9.2",
     "typescript": "5.7",
