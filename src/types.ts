@@ -125,3 +125,25 @@ export interface InitializedResource {
     startedAt: string
     durationMs: number | null
 }
+
+/** One entry of the log; a stack trace belongs to its entry */
+export interface LogEntry {
+    ts: string
+    level: string
+    requestId: string
+    /** The readable text, without the data */
+    message: string
+    data?: FlowEvent | AccessData | AppData
+}
+
+/** One row of the list of requests */
+export interface RequestSummary {
+    requestId: string
+    /** For example 'POST /api/order' or 'KAFKA image.uploaded' */
+    title: string
+    startedAt: string
+    durationMs: number | null
+    status: 'ok' | 'error' | 'unfinished'
+    /** null for a request from outside; left out when the flow was off */
+    callerId?: string | null
+}
