@@ -19,3 +19,90 @@ export interface FlowStoryOptions {
 export interface FlowStoryConfig extends Required<FlowStoryOptions> {
     initialized: boolean
 }
+
+/** What kind of component a call belongs to */
+export type ComponentType = 'http' | 'message' | 'controller' | 'service' | 'repository' | 'client' | 'other'
+
+/** The layers of an application, from the outside in */
+export enum FlowLayer {
+    Interface = 'interface',
+    Application = 'application',
+    Domain = 'domain',
+    Infrastructure = 'infrastructure',
+    Unknown = 'unknown'
+}
+
+/** What a line of the log says about a call; the same words are in the readable text */
+export enum FlowEventType {
+    Starts = 'starts',
+    Finished = 'finished',
+    Failed = 'failed',
+    Note = 'note'
+}
+
+/** Something a component reads or writes, e.g. kind 'database', name 'shop', table 'orders' */
+export interface Resource {
+    kind: string
+    name: string | null
+    table?: string
+}
+
+/** The request and the call that are running now */
+export interface FlowContext {
+    requestId: string
+    callId: string | null
+    call?: { component: string, method: string, layer: FlowLayer }
+}
+
+/** Data of an access line when the flow is off */
+export interface AccessData {
+    v: 1
+    initId: string
+    event?: undefined
+}
+
+/** Data of the line an application writes at its start */
+export interface AppData {
+    v: 1
+    app: string
+    description?: string
+    version?: string
+    capabilities?: Record<string, string>
+    event?: undefined
+}
+
+/** Data of a line about a call when the flow is on */
+export interface FlowEvent {
+    v: 1
+    /** Only on access lines */
+    initId?: string
+    event: FlowEventType
+    app: string
+    requestId: string
+    callId: string | null
+    /** The call that called this one, null for the first one */
+    callerId: string | null
+    /** Counts all events of a process */
+    seq: number
+    component: string
+    componentType: ComponentType
+    layer: FlowLayer
+    method: string
+    /** The host, on calls to another application */
+    target?: string
+    resource?: Resource
+    input?: unknown
+    output?: unknown
+    error?: { name: string, message: string }
+    durationMs?: number
+    /** The text of a note */
+    message?: string
+    /** What the method does; this and the next two are only on starts */
+    description?: string
+    capability?: string
+    componentDescription?: string
+}
+
+/** What is needed to write an event; the rest is added by the log */
+export type NewFlowEvent = Omit<FlowEvent, 'v' | 'app' | 'seq' | 'componentType' | 'layer'>
+    & { layer?: FlowLayer, componentType?: ComponentType }
