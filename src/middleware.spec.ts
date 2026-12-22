@@ -99,6 +99,13 @@ describe('middleware', () => {
         expect(finished).to.not.have.property('initId')
     })
 
+    it('should mask a token in the path, in the data too', async () => {
+        const logDir = startLog({ flow: true })
+        await fetch(`${url}/api/reset/eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc`)
+        await settled()
+        expect((await readLines(logDir)).join('\n')).to.contain('/api/reset/[REDACTED]').and.not.contain('eyJ')
+    })
+
     it('should have no caller when the header is missing or invalid', async () => {
         const logDir = startLog({ flow: true })
         await fetch(`${url}/api/x`)

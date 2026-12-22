@@ -1,6 +1,6 @@
 import { getConfig } from './config'
 import { initId, newId } from './context'
-import { describe } from './describe'
+import { describe, maskText } from './describe'
 import { defaultLayerOf, writeFlow } from './logger'
 import { ComponentType, FlowContext, FlowEventType } from './types'
 
@@ -36,7 +36,8 @@ function readId(headers: FirstCall['headers'], name: string): string | undefined
  * Opens a flow: takes over its IDs or creates them, and writes its first and last line
  * @param {FirstCall} call
  */
-export function openFlow({ headers, component, componentType, method }: FirstCall) {
+export function openFlow({ headers, component, componentType, method: name }: FirstCall) {
+    const method = maskText(name)
     const requestId = readId(headers, REQUEST_ID_HEADER) ?? newId()
     const callerId = readId(headers, CALLER_ID_HEADER) ?? null
     const callId = newId()
