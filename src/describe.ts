@@ -10,9 +10,11 @@ const SENSITIVE_KEYS = ['password', 'secret', 'token', 'authorization', 'cookie'
 const MASK_MARGIN = 16_384
 
 const BEARER = /\bBearer\s+[^\s"',;]+/gi
-const JWT = /\beyJ[\w-]+\.[\w-]+(\.[\w-]*)*/g
+/** Words joined by dots, which a JWT is too. These patterns read a text only once, however it is made. */
+const DOTTED_WORDS = /(?<![\w-])[\w-]+(?:\.[\w-]*)+/g
+const JWT_START = /\beyJ[\w-]+\./
 const URL_LOGIN = /:\/\/[^\s/?#]*@/g
-const QUERY_PARAMETER = /([?&])([^=&#\s]+)=([^&#\s"']*)/g
+const QUERY_PARAMETER = /([?&])([^=?&#\s]+)=([^&#\s"']*)/g
 
 const simplify = (key: string) => key.toLowerCase().replace(/[-_]/g, '')
 
@@ -20,6 +22,11 @@ function isSensitive(key: string): boolean {
     const simple = simplify(key)
     return SENSITIVE_KEYS.some(word => simple.includes(word))
         || getConfig().maskKeys.some(word => simple.includes(simplify(word)))
+}
+
+function maskJwt(words: string): string {
+    const start = words.slice(0, words.lastIndexOf('.') + 1).search(JWT_START)
+    return start < 0 ? words : words.slice(0, start) + REDACTED
 }
 
 /**
@@ -30,7 +37,7 @@ function isSensitive(key: string): boolean {
 export function maskText(text: string): string {
     return text
         .replace(BEARER, REDACTED)
-        .replace(JWT, REDACTED)
+        .replace(DOTTED_WORDS, maskJwt)
         .replace(URL_LOGIN, `://${REDACTED}@`)
         .replace(QUERY_PARAMETER, (all, sign, key) => isSensitive(key) ? `${sign}${key}=${REDACTED}` : all)
 }

@@ -39,6 +39,20 @@ describe('describe', () => {
             expect(maskText('at mongodb://u:secretpw@h:1/db')).to.equal('at mongodb://[REDACTED]@h:1/db')
         })
 
+        it('should mask a token behind other words', () => {
+            expect(maskText(`key-${jwt} api.host.${jwt}.`)).to.equal('key-[REDACTED] api.host.[REDACTED]')
+            expect(maskText('see a.b.c and keyJ.x')).to.equal('see a.b.c and keyJ.x')
+        })
+
+        for (const part of ['?', '?a', 'eyJ-', 'eyJ-.', 'a.eyJ', 'eyJ', '://', '://a:', 'Bearer ']) {
+            it(`should not become slow with a long text of "${part}"`, () => {
+                const startedAt = performance.now()
+                maskText(part.repeat(64_000 / part.length))
+                maskText('a.' + part.repeat(64_000 / part.length) + '..')
+                expect(performance.now() - startedAt).to.be.lessThan(300)
+            })
+        }
+
         it('should mask text values and error messages', () => {
             expect(describeValue({ a: 'Bearer abc' })).to.deep.equal({ a: '[REDACTED]' })
             expect(describeValue(new Error('Bearer abc'))).to.deep.equal({ name: 'Error', message: '[REDACTED]' })
