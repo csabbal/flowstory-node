@@ -8,7 +8,7 @@ import { traced } from './calls'
 import { setConfig } from './config'
 import { initId } from './context'
 import { closeFlowStory, logger } from './logger'
-import { getInitLog, getRequestLog, listRequests } from './reader'
+import { getInitLog, getRequestLog, getRequestLogs, listRequests } from './reader'
 import { startFlow } from './startFlow'
 import { startLog } from './testHelpers'
 
@@ -39,6 +39,19 @@ describe('reader', () => {
     })
 
     const messages = async (id: string) => (await getRequestLog(id, { logDir })).map(entry => entry.message)
+
+    describe('getRequestLogs', () => {
+        it('should find many requests at once, and leave out old files', async () => {
+            write('info-20261219.log', line(1, 'r1', 'old'))
+            write('info-20261220.log', line(3, 'r2', 'b'), line(2, 'r1', 'a'), line(4, 'r3', 'c'))
+            utimesSync(join(logDir, 'info-20261219.log'), new Date(at(0)), new Date(at(0)))
+            const all = await getRequestLogs(['r1', 'r2', 'r9'], { logDir })
+            expect([...all].map(([id, entries]) => [id, entries.map(({ message }) => message)]))
+                .to.deep.equal([['r1', ['old', 'a']], ['r2', ['b']]])
+            const recent = await getRequestLogs(['r1'], { logDir, since: new Date(at(1)) })
+            expect(recent.get('r1')!.map(({ message }) => message)).to.deep.equal(['a'])
+        })
+    })
 
     describe('getRequestLog', () => {
         it('should find the entries of one ID in all files, in time order', async () => {

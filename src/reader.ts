@@ -108,6 +108,27 @@ export async function getRequestLog(
     return entries.sort(byTime)
 }
 
+/**
+ * All log entries of many requests, found by going through the files once
+ * @param {Iterable<string>} requestIds
+ * @param options since: leaves out the files that were not changed since then
+ * @returns the entries of each request in the order of time; a request without entries is not in it
+ */
+export async function getRequestLogs(
+    requestIds: Iterable<string>, { since, logDir = getConfig().logDir }: LogDirOption & { since?: Date } = {}
+): Promise<Map<string, LogEntry[]>> {
+    const wanted = new Set(requestIds)
+    const found = new Map<string, LogEntry[]>()
+    if (wanted.size === 0) return found
+    await readEntries(await findFiles(logDir, since), id => wanted.has(id), entry => {
+        const entries = found.get(entry.requestId)
+        if (entries) entries.push(entry)
+        else found.set(entry.requestId, [entry])
+    })
+    found.forEach(entries => entries.sort(byTime))
+    return found
+}
+
 /** A request while its lines are read */
 interface FoundRequest extends RequestSummary {
     /** Method and URL as in the line, to find the end that belongs to the start */
