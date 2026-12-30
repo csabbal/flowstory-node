@@ -5,6 +5,23 @@ whom, with which input and output, and how long it took. A request can be follow
 
 The package only records and reads back. It works with any database, ORM or message library. Node.js 20 or newer.
 
+## Installation
+
+```
+npm install https://github.com/csabbal/flowstory-node/releases/download/v0.1.1/flowstory-node-0.1.1.tgz
+```
+
+## New version
+
+Raise the version in `package.json` and in the address above, commit and push, then
+
+```bash
+npm run package
+gh release create v<version> flowstory-node-<version>.tgz
+```
+
+Never replace the file of a release: the lock files of the applications contain its checksum.
+
 ## Setup
 
 ```ts
